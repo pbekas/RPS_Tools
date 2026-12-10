@@ -21,6 +21,7 @@ function toRow(asset: Asset): RegisterRow & { alerts: RegisterRow["alerts"] } {
     depreciating: described.snapshot.depreciating,
     eolDate: described.snapshot.eolDate,
     status: asset.status,
+    hasPhoto: Boolean(asset.photo_key),
     phiDevice: asset.phi_device,
     quantity: asset.quantity,
     alerts: described.alerts,

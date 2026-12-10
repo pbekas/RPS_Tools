@@ -35,6 +35,7 @@ export type RegisterRow = {
   depreciating: boolean;
   eolDate: string | null;
   status: AssetStatus;
+  hasPhoto: boolean;
   phiDevice: boolean;
   quantity: number;
   alerts: AssetAlert[];
@@ -271,6 +272,17 @@ export function AssetRegister({
                     </Link>
                   </td>
                   <td className="px-4 py-3">
+                    <div className="flex items-start gap-3">
+                      {row.hasPhoto ? (
+                        <img
+                          src={`/api/assets/${row.id}/photo`}
+                          alt=""
+                          className="h-12 w-12 shrink-0 rounded-lg border border-line object-cover"
+                        />
+                      ) : (
+                        <span className="h-12 w-12 shrink-0 rounded-lg bg-wash" />
+                      )}
+                      <div>
                     <Link href={`/assets/${row.id}`} className="font-semibold text-ink hover:text-accent">
                       {row.name}
                     </Link>
@@ -289,6 +301,8 @@ export function AssetRegister({
                         {row.alerts.length > 2 ? ` · +${row.alerts.length - 2}` : ""}
                       </p>
                     ) : null}
+                      </div>
+                    </div>
                   </td>
                   <td className="px-4 py-3 text-ink-soft">
                     {row.locationName || "Unassigned"}

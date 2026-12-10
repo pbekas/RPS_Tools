@@ -51,7 +51,7 @@ const ASSET_SELECT = `
     a.useful_life_months, a.depreciation_method, a.capitalized,
     a.vendor_name, a.warranty_ends_on,
     a.phi_device, a.service_interval_months, a.last_service_on,
-    a.lease_ends_on, a.replace_on, a.notes,
+    a.lease_ends_on, a.replace_on, a.notes, a.photo_key,
     a.out_of_service_on, a.disposal_note, a.data_wiped,
     a.created_at, a.updated_at, a.created_by, a.updated_by
   FROM assets a
@@ -80,6 +80,9 @@ export function assetSetupMessage(err: unknown): string | null {
   }
   if (/relation "asset/i.test(message)) {
     return "Apply db/migrations/022_assets.sql to create the asset tables, then reload.";
+  }
+  if (/photo_key/i.test(message)) {
+    return "Apply db/migrations/024_asset_photos.sql, then reload.";
   }
   return null;
 }
@@ -331,6 +334,38 @@ export async function getAsset(id: string): Promise<Asset | null> {
   if (!isUuid(id)) return null;
   const rows = await query(`${ASSET_SELECT} WHERE a.id = $1`, [id]);
   return rows[0] ? serializeRow<Asset>(rows[0]) : null;
+}
+
+export async function setAssetPhoto(id: string, photoKey: string, actor: string): Promise<Asset | null> {
+  requirePostgres();
+  if (!isUuid(id)) return null;
+  let found = false;
+  try {
+    await withTransaction(async (client) => {
+      const current = await client.query<{ photo_key: string }>(
+        `SELECT photo_key FROM assets WHERE id = $1 FOR UPDATE`,
+        [id]
+      );
+      if (!current.rowCount) return;
+      found = true;
+      const previous = current.rows[0]?.photo_key || "";
+      if (previous === photoKey) return;
+      await client.query(
+        `UPDATE assets SET photo_key = $2, updated_by = $3, updated_at = now() WHERE id = $1`,
+        [id, photoKey, actor]
+      );
+      await insertEvent(
+        client,
+        id,
+        "edited",
+        photoKey ? "Added a photo." : "Removed the photo.",
+        actor
+      );
+    });
+  } catch (error) {
+    friendlyDbError(error);
+  }
+  return found ? getAsset(id) : null;
 }
 
 export async function listAssetEvents(assetId: string): Promise<AssetEvent[]> {

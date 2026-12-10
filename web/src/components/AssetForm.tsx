@@ -99,6 +99,20 @@ export function AssetForm({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [scanning, setScanning] = useState<null | "tag" | "serial">(null);
+  const [savedId, setSavedId] = useState(asset?.id || "");
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [removePhoto, setRemovePhoto] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState("");
+
+  useEffect(() => {
+    if (!photoFile) {
+      setPreviewUrl("");
+      return;
+    }
+    const url = URL.createObjectURL(photoFile);
+    setPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photoFile]);
 
   useEffect(() => {
     if (editing || tagTouched || !categoryId) return;
@@ -212,14 +226,28 @@ export function AssetForm({
       data_wiped: wiped,
     };
     try {
-      const res = await fetch(editing ? `/api/assets/${asset?.id}` : "/api/assets", {
-        method: editing ? "PATCH" : "POST",
+      const existingId = savedId || asset?.id || "";
+      const res = await fetch(existingId ? `/api/assets/${existingId}` : "/api/assets", {
+        method: existingId ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Save failed");
-      router.push(`/assets/${data.asset.id}`);
+      const id = data.asset.id as string;
+      setSavedId(id);
+      if (photoFile) {
+        const body = new FormData();
+        body.set("file", photoFile);
+        const photoRes = await fetch(`/api/assets/${id}/photo`, { method: "POST", body });
+        const photoData = await photoRes.json().catch(() => ({}));
+        if (!photoRes.ok) throw new Error(photoData.error || "The asset was saved, but the photo was not.");
+      } else if (removePhoto && existingId) {
+        const photoRes = await fetch(`/api/assets/${id}/photo`, { method: "DELETE" });
+        const photoData = await photoRes.json().catch(() => ({}));
+        if (!photoRes.ok) throw new Error(photoData.error || "The asset was saved, but the photo was not removed.");
+      }
+      router.push(`/assets/${id}`);
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Save failed");
@@ -236,6 +264,46 @@ export function AssetForm({
 
         <section className="rounded-2xl border border-line bg-white p-5 shadow-soft">
           <h2 className="font-display text-xl text-ink">Identity</h2>
+          <div className="mt-4 flex flex-wrap items-center gap-4">
+            {previewUrl || (!removePhoto && asset?.photo_key) ? (
+              <img
+                src={previewUrl || `/api/assets/${asset?.id}/photo`}
+                alt=""
+                className="h-24 w-24 rounded-xl border border-line object-cover"
+              />
+            ) : (
+              <span className="flex h-24 w-24 items-center justify-center rounded-xl bg-wash text-center text-xs text-ink-soft">
+                No photo
+              </span>
+            )}
+            <div className="flex flex-col gap-2">
+              <label className="w-fit cursor-pointer rounded-lg border border-line px-3 py-2 text-sm font-semibold text-accent hover:bg-wash">
+                {asset?.photo_key || photoFile ? "Replace photo" : "Add photo"}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  className="sr-only"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0] || null;
+                    setPhotoFile(file);
+                    if (file) setRemovePhoto(false);
+                  }}
+                />
+              </label>
+              {asset?.photo_key && !removePhoto ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPhotoFile(null);
+                    setRemovePhoto(true);
+                  }}
+                  className="w-fit text-sm font-semibold text-ink-soft hover:text-fail"
+                >
+                  Remove photo
+                </button>
+              ) : null}
+            </div>
+          </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <label className={labelClass}>
               Name

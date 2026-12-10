@@ -76,7 +76,15 @@ export function AssetDetail({
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
+        <div className="flex min-w-0 flex-1 gap-4">
+          {asset.photo_key ? (
+            <img
+              src={`/api/assets/${asset.id}/photo`}
+              alt=""
+              className="h-28 w-28 shrink-0 rounded-2xl border border-line object-cover sm:h-36 sm:w-36"
+            />
+          ) : null}
+          <div className="min-w-0">
           <p className="font-mono text-sm font-semibold text-accent">{asset.tag}</p>
           <h1 className="mt-1 font-display text-3xl text-ink">{asset.name}</h1>
           <p className="mt-2 text-ink-soft">
@@ -93,6 +101,7 @@ export function AssetDetail({
               <span className="rounded-full bg-warn/10 px-2 py-1 text-warn">May store patient data</span>
             ) : null}
           </div>
+        </div>
         </div>
         <Link
           href={`/assets/${asset.id}/edit`}

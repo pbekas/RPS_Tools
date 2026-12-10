@@ -1,5 +1,7 @@
 import {
+  DeleteObjectCommand,
   GetObjectCommand,
+  NoSuchKey,
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
@@ -59,6 +61,32 @@ export async function uploadContractObject(input: {
     })
   );
   return { bucket, key: input.key, uri: `s3://${bucket}/${input.key}` };
+}
+
+export async function readStoredObject(
+  key: string
+): Promise<{ body: Uint8Array; contentType: string } | null> {
+  if (!key) return null;
+  try {
+    const result = await s3Client().send(
+      new GetObjectCommand({ Bucket: bucketName(), Key: key })
+    );
+    if (!result.Body) return null;
+    return {
+      body: await result.Body.transformToByteArray(),
+      contentType: result.ContentType || "application/octet-stream",
+    };
+  } catch (error) {
+    if (error instanceof NoSuchKey) return null;
+    const name = error instanceof Error ? error.name : "";
+    if (name === "NoSuchKey" || name === "NotFound") return null;
+    throw error;
+  }
+}
+
+export async function deleteStoredObject(key: string): Promise<void> {
+  if (!key) return;
+  await s3Client().send(new DeleteObjectCommand({ Bucket: bucketName(), Key: key }));
 }
 
 export async function resolveObjectUrl(input: {

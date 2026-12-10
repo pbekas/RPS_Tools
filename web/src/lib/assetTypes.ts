@@ -116,6 +116,7 @@ export type Asset = {
   lease_ends_on: string | null;
   replace_on: string | null;
   notes: string;
+  photo_key: string;
   out_of_service_on: string | null;
   disposal_note: string;
   data_wiped: boolean;
