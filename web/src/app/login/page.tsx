@@ -37,7 +37,7 @@ function LoginInner() {
         </h1>
         <p className="mt-2 text-center text-sm text-white/70">
           Sign in with your Google Workspace account. First visit creates an
-          Agent login with Time Clock. An admin can add Call QA or Contracts
+          Agent login with Time Clock. An admin can grant the other tool sets
           later.
         </p>
         {error ? (

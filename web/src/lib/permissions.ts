@@ -18,6 +18,12 @@ export const TOOLSETS = {
     href: "/time-clock",
     description: "Clock in/out and timesheets",
   },
+  assets: {
+    id: "assets",
+    label: "Assets",
+    href: "/assets",
+    description: "Equipment, furniture, and depreciation",
+  },
 } as const;
 
 export type ToolsetId = keyof typeof TOOLSETS;
@@ -91,6 +97,7 @@ export function grantedToolsets(
 
 export function moduleForPath(pathname: string): ModuleId | null {
   if (pathname.startsWith("/time-clock")) return "time_clock";
+  if (pathname.startsWith("/assets")) return "assets";
   if (pathname.startsWith("/contracts")) return "contracts";
   if (pathname.startsWith("/users") || pathname.startsWith("/settings")) {
     return "users";
@@ -111,6 +118,7 @@ export function activeToolset(pathname: string): ToolsetId | null {
   const mod = moduleForPath(pathname);
   if (mod === "contracts") return "contracts";
   if (mod === "time_clock") return "time_clock";
+  if (mod === "assets") return "assets";
   if (mod === "call_qa") return "call_qa";
   return null;
 }
@@ -129,6 +137,7 @@ export function defaultHrefForUser(
     return TOOLSETS.contracts.href;
   }
   if (sets.includes("time_clock")) return TOOLSETS.time_clock.href;
+  if (sets.includes("assets")) return TOOLSETS.assets.href;
   return "/login";
 }
 

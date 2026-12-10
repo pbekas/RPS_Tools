@@ -140,7 +140,7 @@ export async function POST(req: Request) {
       );
       if (!modules.length) {
         return NextResponse.json(
-          { error: "Grant at least one tool set (Call QA, Contracts, or Time Clock)" },
+          { error: "Grant at least one tool set." },
           { status: 400 }
         );
       }

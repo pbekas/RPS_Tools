@@ -197,6 +197,27 @@ export function AppNav() {
             </nav>
           ) : null}
 
+          {current === "assets" ? (
+            <nav className="hidden items-center gap-4 text-sm font-semibold text-ink-soft md:flex">
+              <Link
+                href="/assets"
+                className={navClass(
+                  pathname === "/assets" ||
+                    pathname.startsWith("/assets/new") ||
+                    /^\/assets\/[0-9a-f-]{36}/i.test(pathname)
+                )}
+              >
+                Register
+              </Link>
+              <Link
+                href="/assets/setup"
+                className={navClass(pathname.startsWith("/assets/setup"))}
+              >
+                Setup
+              </Link>
+            </nav>
+          ) : null}
+
           {current === "contracts" ? (
             <nav className="hidden items-center gap-4 text-sm font-semibold text-ink-soft md:flex">
               {contractAccess.canViewAgreements ? (

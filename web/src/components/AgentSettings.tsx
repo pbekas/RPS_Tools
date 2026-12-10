@@ -261,7 +261,7 @@ export function AgentSettings({
           <h1 className="mt-1 font-display text-4xl text-ink">Users & access</h1>
           <p className="mt-2 max-w-2xl text-ink-soft">
             {canEditPeople
-              ? "Anyone with an allowed Workspace account can sign in. First visit creates them as Agent with Time Clock. Grant Call QA or Contracts here, and assign a team if they should punch with a supervisor."
+              ? "Anyone with an allowed Workspace account can sign in. First visit creates them as Agent with Time Clock. Grant the tool sets they need here, and assign a team if they should punch with a supervisor."
               : "People on your team. You can add or remove members; role and tool-set changes stay with an admin."}
           </p>
         </div>
