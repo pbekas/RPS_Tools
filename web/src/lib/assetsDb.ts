@@ -49,7 +49,7 @@ const ASSET_SELECT = `
     a.status, a.condition, a.ownership,
     a.acquisition_cost, a.salvage_value, a.acquired_on, a.in_service_on,
     a.useful_life_months, a.depreciation_method, a.capitalized,
-    a.vendor_name, a.po_number, a.warranty_ends_on,
+    a.vendor_name, a.warranty_ends_on,
     a.phi_device, a.service_interval_months, a.last_service_on,
     a.lease_ends_on, a.replace_on, a.notes,
     a.out_of_service_on, a.disposal_note, a.data_wiped,
@@ -263,7 +263,6 @@ export function parseAssetInput(body: unknown): AssetInput {
     depreciation_method: capitalized ? "straight_line" : "none",
     capitalized,
     vendor_name: optionalText(record.vendor_name, "Vendor", 160),
-    po_number: optionalText(record.po_number, "PO number", 80),
     warranty_ends_on: optionalDate(record.warranty_ends_on, "Warranty end"),
     phi_device: phiDevice,
     service_interval_months: optionalInt(record.service_interval_months, "Service interval", 120),
@@ -385,7 +384,6 @@ function assetParams(id: string, input: AssetInput, actor: string, creating: boo
     input.depreciation_method,
     input.capitalized,
     input.vendor_name,
-    input.po_number,
     input.warranty_ends_on,
     input.phi_device,
     input.service_interval_months,
@@ -411,16 +409,16 @@ export async function createAsset(input: AssetInput, actor: string): Promise<Ass
             id, tag, name, category_id, location_id, room, custodian,
             manufacturer, model, serial_number, quantity, status, condition, ownership,
             acquisition_cost, salvage_value, acquired_on, in_service_on, useful_life_months,
-            depreciation_method, capitalized, vendor_name, po_number, warranty_ends_on,
+            depreciation_method, capitalized, vendor_name, warranty_ends_on,
             phi_device, service_interval_months, last_service_on, lease_ends_on, replace_on,
             notes, out_of_service_on, disposal_note, data_wiped, updated_by, created_by
          ) VALUES (
             $1, $2, $3, $4, $5, $6, $7,
             $8, $9, $10, $11, $12, $13, $14,
             $15, $16, $17, $18, $19,
-            $20, $21, $22, $23, $24,
-            $25, $26, $27, $28, $29,
-            $30, $31, $32, $33, $34, $35
+            $20, $21, $22, $23,
+            $24, $25, $26, $27, $28,
+            $29, $30, $31, $32, $33, $34
          )`,
         assetParams(id, input, actor, true)
       );
@@ -464,13 +462,13 @@ export async function updateAsset(id: string, input: AssetInput, actor: string):
             manufacturer = $8, model = $9, serial_number = $10, quantity = $11, status = $12,
             condition = $13, ownership = $14, acquisition_cost = $15, salvage_value = $16,
             acquired_on = $17, in_service_on = $18, useful_life_months = $19,
-            depreciation_method = $20, capitalized = $21, vendor_name = $22, po_number = $23,
-            warranty_ends_on = $24, phi_device = $25, service_interval_months = $26,
-            last_service_on = $27, lease_ends_on = $28, replace_on = $29, notes = $30,
-            out_of_service_on = $31, disposal_note = $32, data_wiped = $33,
-            updated_by = $34, updated_at = now()
+            depreciation_method = $20, capitalized = $21, vendor_name = $22,
+            warranty_ends_on = $23, phi_device = $24, service_interval_months = $25,
+            last_service_on = $26, lease_ends_on = $27, replace_on = $28, notes = $29,
+            out_of_service_on = $30, disposal_note = $31, data_wiped = $32,
+            updated_by = $33, updated_at = now()
           WHERE id = $1`,
-        assetParams(id, input, actor, false).slice(0, 34)
+        assetParams(id, input, actor, false).slice(0, 33)
       );
 
       if (before.location_id !== input.location_id || before.room !== input.room) {
@@ -512,7 +510,6 @@ export async function updateAsset(id: string, input: AssetInput, actor: string):
         ["useful life", before.useful_life_months, input.useful_life_months],
         ["depreciation", before.capitalized, input.capitalized],
         ["vendor", before.vendor_name, input.vendor_name],
-        ["PO number", before.po_number, input.po_number],
         ["warranty", before.warranty_ends_on, input.warranty_ends_on],
         ["patient-data flag", before.phi_device, input.phi_device],
         ["service interval", before.service_interval_months, input.service_interval_months],

@@ -131,7 +131,6 @@ export function AssetDetail({
               }
             />
             <Fact label="Vendor" value={asset.vendor_name || "—"} />
-            <Fact label="PO" value={asset.po_number || "—"} />
             <Fact label="Warranty" value={asset.warranty_ends_on ? formatLongDate(asset.warranty_ends_on) : "—"} />
             <Fact label="Lease ends" value={asset.lease_ends_on ? formatLongDate(asset.lease_ends_on) : "—"} />
             <Fact label="Last service" value={asset.last_service_on ? formatLongDate(asset.last_service_on) : "—"} />

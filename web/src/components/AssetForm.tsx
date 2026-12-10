@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { describeAsset, formatIsoDate, formatLongDate, formatUsd } from "@/lib/assetMath";
+import { AssetScanner, cleanScan } from "@/components/AssetScanner";
 import {
   ASSET_CONDITIONS,
   ASSET_OWNERSHIP,
@@ -75,7 +76,6 @@ export function AssetForm({
   );
   const [lifeTouched, setLifeTouched] = useState(editing);
   const [vendor, setVendor] = useState(asset?.vendor_name || "");
-  const [po, setPo] = useState(asset?.po_number || "");
   const [warranty, setWarranty] = useState(asset?.warranty_ends_on || "");
   const [phi, setPhi] = useState(editing ? Boolean(asset?.phi_device) : Boolean(starter?.phi_default));
   const [phiTouched, setPhiTouched] = useState(editing);
@@ -98,6 +98,7 @@ export function AssetForm({
   const [wiped, setWiped] = useState(asset?.data_wiped || false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [scanning, setScanning] = useState<null | "tag" | "serial">(null);
 
   useEffect(() => {
     if (editing || tagTouched || !categoryId) return;
@@ -199,7 +200,6 @@ export function AssetForm({
       useful_life_months: life === "" ? null : Number(life),
       capitalized,
       vendor_name: vendor,
-      po_number: po,
       warranty_ends_on: warranty || null,
       phi_device: phi,
       service_interval_months: interval === "" ? null : Number(interval),
@@ -243,15 +243,24 @@ export function AssetForm({
             </label>
             <label className={labelClass}>
               Tag
-              <input
-                value={tag}
-                onChange={(event) => {
-                  setTagTouched(true);
-                  setTag(event.target.value.toUpperCase());
-                }}
-                required
-                className={`${inputClass} mt-1 font-mono`}
-              />
+              <div className="mt-1 flex gap-2">
+                <input
+                  value={tag}
+                  onChange={(event) => {
+                    setTagTouched(true);
+                    setTag(event.target.value.toUpperCase());
+                  }}
+                  required
+                  className={`${inputClass} font-mono`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setScanning("tag")}
+                  className="shrink-0 rounded-lg border border-line px-3 py-2 text-sm font-semibold text-accent hover:bg-wash"
+                >
+                  Scan
+                </button>
+              </div>
             </label>
             <label className={labelClass}>
               Category
@@ -287,7 +296,16 @@ export function AssetForm({
             </label>
             <label className={`${labelClass} sm:col-span-2`}>
               Serial number
-              <input value={serial} onChange={(event) => setSerial(event.target.value)} className={`${inputClass} mt-1`} />
+              <div className="mt-1 flex gap-2">
+                <input value={serial} onChange={(event) => setSerial(event.target.value)} className={inputClass} />
+                <button
+                  type="button"
+                  onClick={() => setScanning("serial")}
+                  className="shrink-0 rounded-lg border border-line px-3 py-2 text-sm font-semibold text-accent hover:bg-wash"
+                >
+                  Scan
+                </button>
+              </div>
             </label>
           </div>
           <p className="mt-3 text-xs text-ink-soft">
@@ -426,10 +444,6 @@ export function AssetForm({
               Vendor
               <input value={vendor} onChange={(event) => setVendor(event.target.value)} className={`${inputClass} mt-1`} />
             </label>
-            <label className={labelClass}>
-              PO number
-              <input value={po} onChange={(event) => setPo(event.target.value)} className={`${inputClass} mt-1`} />
-            </label>
           </div>
           <label className="mt-4 flex items-start gap-2 text-sm text-ink">
             <input
@@ -560,6 +574,22 @@ export function AssetForm({
           Straight-line book value is for replacement planning. Your accountant’s tax schedule can differ.
         </p>
       </aside>
+      {scanning ? (
+        <AssetScanner
+          title={scanning === "tag" ? "Scan asset tag" : "Scan serial number"}
+          onClose={() => setScanning(null)}
+          onScan={(value) => {
+            const cleaned = cleanScan(value, scanning);
+            if (cleaned && scanning === "tag") {
+              setTagTouched(true);
+              setTag(cleaned);
+            } else if (cleaned) {
+              setSerial(cleaned);
+            }
+            setScanning(null);
+          }}
+        />
+      ) : null}
     </form>
   );
 }

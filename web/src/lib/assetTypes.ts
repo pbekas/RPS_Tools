@@ -109,7 +109,6 @@ export type Asset = {
   depreciation_method: DepreciationMethod;
   capitalized: boolean;
   vendor_name: string;
-  po_number: string;
   warranty_ends_on: string | null;
   phi_device: boolean;
   service_interval_months: number | null;
@@ -157,7 +156,6 @@ export type AssetInput = {
   depreciation_method: DepreciationMethod;
   capitalized: boolean;
   vendor_name: string;
-  po_number: string;
   warranty_ends_on: string | null;
   phi_device: boolean;
   service_interval_months: number | null;
